@@ -1,0 +1,265 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Leitor das respostas</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a tool used while working, calm and exact
+   IDEA a station departure board: each reply is a line, the one being read is lit word by word
+   PICTURE the reply itself, large, with the spoken word marked in red and a timeline bar under it
+   COLOUR white ground, black ink, signal red #e4002b for the live word and progress, one grey
+   TYPE Archivo wide 800 for titles and numerals + Archivo for text
+   LAYOUT laptop: reply list in a narrow left column, text wide at right, player fixed at the foot; phone: list as a scroll row, text, player fixed */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--red:light-dark(#e4002b,#ff4d6a);--grey:light-dark(#6b6b6b,#a3a3a3);--line:light-dark(#d9d9d9,#2c2c2c);--soft:light-dark(#f4f4f4,#1a1a1a);--hl:light-dark(#ffe3e8,#4a1520)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 Archivo,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1240px;margin:0 auto}
+header{border-top:6px solid var(--ink);padding-top:18px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px 24px}
+h1{font-stretch:112%;font-weight:800;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0}
+.dica{color:var(--grey);font-size:14px;margin:0;max-width:44ch}
+kbd{font:600 13px Archivo,sans-serif;border:1px solid var(--line);border-radius:4px;padding:1px 6px;background:var(--soft)}
+.grade{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:40px;margin-top:32px}
+nav ol{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+nav button{all:unset;cursor:pointer;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;width:100%;padding:14px 0;border-bottom:1px solid var(--line)}
+nav button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+nav .n{font-stretch:112%;font-weight:800;font-size:30px;line-height:1;grid-row:span 2;color:var(--grey)}
+nav .t{font-weight:600;font-size:16px;line-height:1.3}
+nav .q{font-size:13px;color:var(--grey)}
+nav button[aria-current=true] .n{color:var(--red)}
+nav button:hover .t{text-decoration:underline}
+article{max-width:70ch}
+article h2{font-stretch:112%;font-weight:800;font-size:clamp(24px,3vw,32px);line-height:1.1;letter-spacing:-.02em;margin:0 0 6px}
+.meta{color:var(--grey);font-size:14px;margin:0 0 20px;white-space:nowrap}
+article p{margin:0 0 14px}
+article li{margin:0 0 8px}
+article ul{padding-left:1.2em;margin:0 0 14px}
+.w{cursor:pointer;border-radius:3px;transition:background .12s}
+.w:hover{background:var(--soft)}
+.w.lida{color:var(--grey)}
+.w.agora{background:var(--hl);color:var(--ink);box-shadow:inset 0 -2px 0 var(--red)}
+.player{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:2px solid var(--ink);padding:12px max(5vw,16px) calc(12px + env(safe-area-inset-bottom,0px))}
+.player .in{max-width:1240px;margin:0 auto;display:grid;gap:10px}
+.linha{display:flex;align-items:center;gap:12px}
+.tempo{font-stretch:112%;font-weight:700;font-variant-numeric:tabular-nums;font-size:14px;white-space:nowrap;color:var(--grey)}
+input[type=range]{flex:1;appearance:none;height:28px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;background:linear-gradient(var(--red),var(--red)) 0/var(--p,0%) 100% no-repeat,var(--line);border-radius:3px}
+input[type=range]::-moz-range-track{height:6px;background:var(--line);border-radius:3px}
+input[type=range]::-moz-range-progress{height:6px;background:var(--red);border-radius:3px}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:18px;height:18px;border-radius:50%;background:var(--ink);margin-top:-6px;border:3px solid var(--bg)}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--ink);border:3px solid var(--bg)}
+.controles{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.btn{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;height:44px;padding:0 12px;border:1.5px solid var(--ink);border-radius:22px;font-weight:700;font-size:15px;white-space:nowrap}
+.btn:hover{background:var(--soft)}
+.btn:active{transform:translateY(1px)}
+.btn:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.btn.tocar{background:var(--red);border-color:var(--red);color:#fff;min-width:120px}
+.btn svg{width:18px;height:18px;fill:currentColor}
+.ajustes{display:flex;flex-wrap:wrap;gap:10px;margin-left:auto}
+label.sel{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--grey)}
+select{font:15px Archivo,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;height:36px;padding:0 6px;max-width:220px}
+.aviso{font-size:14px;color:var(--red);margin:0}
+@media(max-width:760px){.grade{grid-template-columns:minmax(0,1fr);gap:20px}nav ol{display:flex;overflow-x:auto;gap:18px;border-top:0}nav li{flex:0 0 200px}nav button{border-bottom:2px solid var(--line)}nav button[aria-current=true]{border-bottom-color:var(--red)}.ajustes{margin-left:0;width:100%}select{max-width:none;flex:1}label.sel{flex:1}body{padding-bottom:calc(210px + env(safe-area-inset-bottom,0px))}}
+@media(prefers-reduced-motion:reduce){.w{transition:none}}
+</style>
+
+<div class="band">
+  <header>
+    <h1>Leitor das respostas</h1>
+    <p class="dica">Escolha uma resposta e toque em Ouvir. Clique numa palavra para ler a partir dela. Atalhos: <kbd>Espaço</kbd> pausa, <kbd>←</kbd> volta 10 s, <kbd>→</kbd> avança 10 s.</p>
+  </header>
+  <div class="grade">
+    <nav aria-label="Respostas"><ol id="lista"></ol></nav>
+    <article id="texto" aria-live="off"></article>
+  </div>
+</div>
+
+<div class="player" role="region" aria-label="Controles de leitura">
+  <div class="in">
+    <div class="linha">
+      <span class="tempo" id="pos">0:00</span>
+      <input type="range" id="barra" min="0" max="100" value="0" aria-label="Posição da leitura">
+      <span class="tempo" id="dur">0:00</span>
+    </div>
+    <div class="controles">
+      <button class="btn" id="voltar" aria-label="Voltar 10 segundos" title="Voltar 10 s (←)"><svg viewBox="0 0 24 24"><path d="M11 6V2L5 7l6 5V8a6 6 0 1 1-6 6H3a8 8 0 1 0 8-8z"/></svg>10 s</button>
+      <button class="btn tocar" id="tocar"><svg viewBox="0 0 24 24" id="ico"><path d="M7 4v16l13-8z"/></svg><span id="rot">Ouvir</span></button>
+      <button class="btn" id="avancar" aria-label="Avançar 10 segundos" title="Avançar 10 s (→)">10 s<svg viewBox="0 0 24 24"><path d="M13 6V2l6 5-6 5V8a6 6 0 1 0 6 6h2a8 8 0 1 1-8-8z"/></svg></button>
+      <div class="ajustes">
+        <label class="sel">Velocidade <select id="vel"><option>0.75</option><option selected>1</option><option>1.25</option><option>1.5</option><option>1.75</option><option>2</option></select></label>
+        <label class="sel">Voz <select id="voz"></select></label>
+      </div>
+    </div>
+    <p class="aviso" id="aviso" hidden></p>
+  </div>
+</div>
+
+<script>
+{
+const respostas = [
+{titulo:"Como usar este leitor", quando:"09/12/2026", texto:`Este é o Leitor das respostas. Ele lê em voz alta, em português do Brasil, as respostas que o assistente escreve para você.
+
+Para ouvir:
+
+- Escolha uma resposta na lista da esquerda.
+- Toque em Ouvir. A palavra que está sendo lida fica marcada em vermelho.
+- Clique em qualquer palavra para começar a leitura a partir dela.
+- Use a barra de baixo para ir a qualquer ponto do texto.
+
+Atalhos do teclado: a barra de espaço pausa e continua, a seta para a esquerda volta 10 segundos e a seta para a direita avança 10 segundos.
+
+A velocidade e a voz ficam salvas no seu navegador. Na próxima vez, o leitor já abre do jeito que você deixou.`},
+{titulo:"Resumo de estudo: modelagem de banco de dados", quando:"09/12/2026", texto:`A modelagem de um banco de dados costuma ser dividida em quatro etapas.
+
+- Levantamento de requisitos: entender o que o sistema precisa guardar e quem vai usar.
+- Modelagem conceitual: desenhar as entidades e os relacionamentos, em geral com o diagrama entidade-relacionamento.
+- Projeto lógico: transformar o desenho em tabelas, colunas e chaves.
+- Projeto físico: escolher o banco de dados e ajustar índices e armazenamento para o desempenho.
+
+Cuidado com uma pegadinha comum em provas: o modelo físico não é abstrato. Quem é abstrato é o modelo conceitual, que não depende de nenhum banco específico.`},
+{titulo:"Plano da semana", quando:"08/12/2026", texto:`Separei a semana em blocos curtos, para caber junto com o trabalho.
+
+- Segunda e quarta: uma hora de questões de banco de dados, revisando os erros no fim.
+- Terça e quinta: uma hora de português, com foco em interpretação de texto.
+- Sexta: simulado curto, com 30 questões cronometradas.
+- Sábado: revisão do que você errou durante a semana.
+
+Ouvir as explicações em voz alta ajuda a fixar o conteúdo nos momentos em que você não pode ler, como no trânsito ou na academia.`},
+{titulo:"Por que ouvir em vez de ler", quando:"07/12/2026", texto:`Ouvir uma resposta tem três vantagens práticas.
+
+Primeiro, descansa os olhos depois de muitas horas de tela. Segundo, deixa as mãos livres: dá para ouvir enquanto você organiza a mesa, cozinha ou anda. Terceiro, ajuda quem tem dislexia, baixa visão ou simplesmente se concentra melhor ouvindo.
+
+Este leitor usa as vozes que já vêm no seu navegador. Nada é enviado para nenhum servidor: o texto é lido no seu próprio computador.`}
+];
+
+const $ = id => document.getElementById(id);
+const sint = window.speechSynthesis;
+const CPS = 14.5; // caracteres por segundo em pt-BR na velocidade 1 (estimativa)
+let atual = 0, sel = 0, tocando = false, token = 0, vozes = [], doc, palavras = [], trechos = [];
+
+const guardar = (k, v) => { try { localStorage.setItem(k, v) } catch (e) {} };
+const ler = k => { try { return localStorage.getItem(k) } catch (e) { return null } };
+const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') };
+const vel = () => parseFloat($('vel').value);
+const cps = () => CPS * vel();
+
+function montar() {
+  const paras = respostas[sel].texto.split(/\n\s*\n/).map(p => p.trim());
+  let html = '', full = '', i = 0, emLista = false;
+  const blocos = paras.map(p => {
+    const itens = p.split('\n').map(l => l.trim());
+    return itens.every(l => l.startsWith('- ')) ? {lista: itens.map(l => l.slice(2))} : {p: itens.join(' ')};
+  });
+  palavras = [];
+  const marcar = txt => txt.replace(/\S+/g, (w, off) => { const k = full.length + off; palavras.push(k); return `<span class="w" data-i="${k}">${esc(w)}</span>` });
+  for (const b of blocos) {
+    if (b.lista) {
+      html += '<ul>';
+      for (const l of b.lista) { html += '<li>' + marcar(l) + '</li>'; full += l + '\n' }
+      html += '</ul>'; full += '\n';
+    } else { html += '<p>' + marcar(b.p) + '</p>'; full += b.p + '\n\n' }
+  }
+  doc = full;
+  trechos = [];
+  const re = /[^.!?\n]+[.!?]*\s*/g; let m;
+  while ((m = re.exec(doc))) { if (m[0].trim()) trechos.push({a: m.index, b: m.index + m[0].length}) }
+  const r = respostas[sel];
+  $('texto').innerHTML = `<h2>${esc(r.titulo)}</h2><p class="meta">${esc(r.quando)} · cerca de ${fmt(doc.length / CPS)} de leitura</p>` + html;
+  $('barra').max = doc.length;
+  document.querySelectorAll('nav button').forEach((b, k) => b.setAttribute('aria-current', k === sel));
+  atual = 0; pintar();
+}
+
+function lista() {
+  $('lista').innerHTML = respostas.map((r, k) => `<li><button data-k="${k}"><span class="n">${String(respostas.length - k).padStart(2, '0')}</span><span class="t">${esc(r.titulo)}</span><span class="q">${esc(r.quando)}</span></button></li>`).join('');
+  $('lista').onclick = e => { const b = e.target.closest('button'); if (!b) return; parar(); sel = +b.dataset.k; montar(); };
+}
+
+function pintar() {
+  $('barra').value = atual;
+  $('barra').style.setProperty('--p', (doc.length ? atual / doc.length * 100 : 0) + '%');
+  $('pos').textContent = fmt(atual / cps());
+  $('dur').textContent = fmt(doc.length / cps());
+  let ant = document.querySelector('.w.agora'); if (ant) ant.classList.remove('agora');
+  let lo = 0, hi = palavras.length - 1, k = -1;
+  while (lo <= hi) { const md = (lo + hi) >> 1; if (palavras[md] <= atual) { k = md; lo = md + 1 } else hi = md - 1 }
+  document.querySelectorAll('.w').forEach((s, j) => s.classList.toggle('lida', tocando && j < k));
+  if (k >= 0 && (tocando || atual > 0)) {
+    const s = document.querySelector(`.w[data-i="${palavras[k]}"]`);
+    if (s) { s.classList.add('agora'); if (tocando) { const r = s.getBoundingClientRect(); if (r.top < 80 || r.bottom > innerHeight - 170) s.scrollIntoView({block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}) } }
+  }
+}
+
+function inicioDaPalavra(p) {
+  let k = 0; for (let j = 0; j < palavras.length; j++) { if (palavras[j] <= p) k = palavras[j]; else break }
+  return k;
+}
+
+function falar(pos) {
+  const t = ++token;
+  sint.cancel();
+  const tr = trechos.find(x => pos < x.b);
+  if (!tr) { fim(); return }
+  if (pos < tr.a) pos = tr.a;
+  const u = new SpeechSynthesisUtterance(doc.slice(pos, tr.b));
+  const v = vozes.find(x => x.name === $('voz').value);
+  if (v) u.voice = v;
+  u.lang = v ? v.lang : 'pt-BR';
+  u.rate = vel();
+  atual = pos; pintar();
+  u.onboundary = e => { if (t !== token) return; atual = pos + e.charIndex; pintar() };
+  u.onend = () => { if (t !== token || !tocando) return; falar(tr.b) };
+  u.onerror = e => { if (t !== token) return; if (e.error !== 'interrupted' && e.error !== 'canceled') avisar('A voz falhou (' + e.error + '). Tente outra voz.') };
+  sint.speak(u);
+}
+
+function botao() {
+  $('rot').textContent = tocando ? 'Pausar' : (atual > 0 ? 'Continuar' : 'Ouvir');
+  $('ico').innerHTML = tocando ? '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>' : '<path d="M7 4v16l13-8z"/>';
+}
+function tocar() { if (!sint) { avisar('Este navegador não tem leitura em voz alta. Use o Edge ou o Chrome.'); return } tocando = true; botao(); falar(inicioDaPalavra(atual)) }
+function parar() { tocando = false; token++; if (sint) sint.cancel(); botao(); pintar() }
+function fim() { tocando = false; atual = 0; botao(); pintar() }
+function pular(seg) {
+  const novo = Math.min(Math.max(0, atual + seg * cps()), doc.length - 1);
+  atual = inicioDaPalavra(novo);
+  if (tocando) falar(atual); else { pintar(); botao() }
+}
+function avisar(m) { $('aviso').textContent = m; $('aviso').hidden = false }
+
+$('tocar').onclick = () => tocando ? parar() : tocar();
+$('voltar').onclick = () => pular(-10);
+$('avancar').onclick = () => pular(10);
+$('barra').oninput = e => { atual = inicioDaPalavra(+e.target.value); if (tocando) falar(atual); else { pintar(); botao() } };
+$('texto').onclick = e => { const w = e.target.closest('.w'); if (!w) return; atual = +w.dataset.i; tocar() };
+$('vel').onchange = () => { guardar('leitor-vel', $('vel').value); if (tocando) falar(inicioDaPalavra(atual)); else pintar() };
+$('voz').onchange = () => { guardar('leitor-voz', $('voz').value); if (tocando) falar(inicioDaPalavra(atual)) };
+document.addEventListener('keydown', e => {
+  if (e.target.closest('select,input,textarea')) return;
+  if (e.code === 'Space') { e.preventDefault(); tocando ? parar() : tocar() }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); pular(-10) }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); pular(10) }
+});
+
+function carregarVozes() {
+  if (!sint) return;
+  const todas = sint.getVoices();
+  vozes = todas.filter(v => /^pt/i.test(v.lang));
+  if (!vozes.length) vozes = todas;
+  const nota = v => (/natural|online/i.test(v.name) ? 2 : 0) + (/pt-BR/i.test(v.lang) ? 1 : 0);
+  vozes.sort((a, b) => nota(b) - nota(a));
+  const salva = ler('leitor-voz');
+  $('voz').innerHTML = vozes.map(v => `<option value="${esc(v.name)}">${esc(v.name.replace(/^Microsoft\s+/, ''))}</option>`).join('');
+  if (salva && vozes.some(v => v.name === salva)) $('voz').value = salva;
+  if (!vozes.length) $('voz').innerHTML = '<option>Voz padrão</option>';
+}
+const vs = ler('leitor-vel'); if (vs) $('vel').value = vs;
+if (sint) { carregarVozes(); sint.onvoiceschanged = carregarVozes } else avisar('Este navegador não tem leitura em voz alta. Use o Edge ou o Chrome.');
+addEventListener('pagehide', () => sint && sint.cancel());
+lista(); montar(); botao();
+}
+</script>
+
+</body></html>
